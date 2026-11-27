@@ -5,6 +5,7 @@ certFiles:
 - 5.jpg
 - 6.jpg
 - 7.jpg
+- 8.jpg
 certMeta:
   2.jpg: 南宁三中科技文化节一等奖荣誉证书
   3.jpg: 阿里云Apsara Clouder大模型认证证书
@@ -12,6 +13,7 @@ certMeta:
   5.jpg: 荣誉证书
   6.jpg: 荣誉证书
   7.jpg: 荣誉证书
+  8.jpg: 第十九届先进机器人及仿真技术大赛重庆赛区二等奖证书
 songs:
 - name: 轻快1
   src: song1.mp3

@@ -25,10 +25,8 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
     }
 
     // 整体风格切换
-    var styleBtn = document.getElementById('styleBtn');
     var stylePanel = document.getElementById('stylePanel');
-    var styleWrap = styleBtn ? styleBtn.parentElement : null;
-    var styleFloatBtn = document.getElementById('styleFloatBtn');
+    var styleButtons = document.querySelectorAll('[aria-controls="stylePanel"]');
     var styleItems = document.querySelectorAll('.style-item');
     var canEffect = window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
                     !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -102,28 +100,21 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
       if (name === 'neon') { startParticles(); }
       else { stopParticles(); }
     }
-    if (styleBtn && stylePanel) {
+    if (stylePanel) {
       var pendingStyle = null;
       var styleModal = document.getElementById('styleModal');
       var styleConfirmBtn = document.getElementById('styleConfirmBtn');
       var styleCancelBtn = document.getElementById('styleCancelBtn');
-      styleBtn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        stylePanel.classList.toggle('open');
+      function setStylePanelOpen(open) {
+        stylePanel.classList.toggle('open', open);
+        styleButtons.forEach(function(btn) { btn.setAttribute('aria-expanded', String(open)); });
+      }
+      styleButtons.forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          setStylePanelOpen(!stylePanel.classList.contains('open'));
+        });
       });
-      if (styleFloatBtn) {
-        styleFloatBtn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          stylePanel.classList.toggle('open');
-        });
-      }
-      var styleFloatBtnM = document.getElementById('styleFloatBtnM');
-      if (styleFloatBtnM) {
-        styleFloatBtnM.addEventListener('click', function(e) {
-          e.stopPropagation();
-          stylePanel.classList.toggle('open');
-        });
-      }
       styleItems.forEach(function(it) {
         it.addEventListener('click', function() {
           var name = this.getAttribute('data-style');
@@ -134,7 +125,7 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
             return;
           }
           applyStyle(name);
-          stylePanel.classList.remove('open');
+          setStylePanelOpen(false);
         });
       });
       if (styleConfirmBtn) {
@@ -143,7 +134,7 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
           if (pendingStyle) {
             applyStyle(pendingStyle);
             pendingStyle = null;
-            stylePanel.classList.remove('open');
+            setStylePanelOpen(false);
           }
         });
       }
@@ -154,8 +145,8 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
         });
       }
       document.addEventListener('click', function(e) {
-        if (stylePanel.classList.contains('open') && styleWrap && !styleWrap.contains(e.target) && !(styleFloatBtn && styleFloatBtn.contains(e.target)) && !(styleFloatBtnM && styleFloatBtnM.contains(e.target))) {
-          stylePanel.classList.remove('open');
+        if (stylePanel.classList.contains('open') && !stylePanel.contains(e.target)) {
+          setStylePanelOpen(false);
         }
       });
     }
@@ -562,12 +553,15 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
       }
     }
 
-    // 按钮悬停预览浮窗（桌面端）
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    // 共用作品预览浮窗。活动照片也支持点击查看。
+    var previewButtons = document.querySelectorAll('[data-preview]');
+    if (previewButtons.length) {
       var hoverPreview = document.createElement('div');
       hoverPreview.className = 'hover-preview';
+      hoverPreview.id = 'workPreview';
       hoverPreview.setAttribute('aria-hidden', 'true');
       var hoverImg = document.createElement('img');
+      hoverImg.alt = '';
       var hoverCap = document.createElement('div');
       hoverCap.className = 'hover-preview-cap';
       hoverPreview.appendChild(hoverImg);
@@ -575,29 +569,68 @@ var resumeData = JSON.parse(document.getElementById('resume-data').textContent);
       document.body.appendChild(hoverPreview);
 
       var previewSource = null;
+      var previewPinned = false;
       function placeHoverPreview() {
         if (!previewSource) return;
         var r = previewSource.getBoundingClientRect();
-        var below = r.top < 320;
+        if (r.bottom <= 0 || r.top >= window.innerHeight) {
+          closeHoverPreview();
+          return;
+        }
+        var belowSpace = window.innerHeight - r.bottom;
+        var below = r.top < hoverPreview.offsetHeight + 24 && belowSpace > r.top;
+        var margin = hoverPreview.offsetWidth / 2 + 12;
+        var x = Math.min(document.documentElement.clientWidth - margin, Math.max(margin, r.left + r.width / 2));
         hoverPreview.classList.toggle('below', below);
-        hoverPreview.style.left = Math.round(r.left + r.width / 2) + 'px';
+        hoverPreview.style.left = Math.round(x) + 'px';
         hoverPreview.style.top = Math.round(below ? r.bottom : r.top) + 'px';
       }
-      document.querySelectorAll('[data-preview]').forEach(function(btn) {
-        btn.addEventListener('mouseenter', function() {
-          previewSource = btn;
-          hoverImg.src = btn.getAttribute('data-preview');
-          hoverCap.innerText = btn.getAttribute('data-preview-label') || '';
-          placeHoverPreview();
-          hoverPreview.classList.add('show');
+      function closeHoverPreview() {
+        if (previewSource && previewSource.hasAttribute('aria-expanded')) {
+          previewSource.setAttribute('aria-expanded', 'false');
+        }
+        previewSource = null;
+        previewPinned = false;
+        hoverPreview.classList.remove('show');
+        hoverPreview.setAttribute('aria-hidden', 'true');
+      }
+      function showHoverPreview(btn, pinned) {
+        if (previewSource !== btn) closeHoverPreview();
+        previewSource = btn;
+        previewPinned = pinned;
+        var isPhoto = btn.classList.contains('activity-photo-btn');
+        hoverPreview.classList.toggle('activity-preview', isPhoto);
+        hoverImg.src = btn.getAttribute('data-preview');
+        hoverCap.textContent = btn.getAttribute('data-preview-label') || '';
+        hoverPreview.classList.add('show');
+        if (isPhoto) {
+          btn.setAttribute('aria-expanded', 'true');
+          hoverPreview.setAttribute('aria-hidden', 'false');
+        }
+        placeHoverPreview();
+      }
+      previewButtons.forEach(function(btn) {
+        btn.addEventListener('pointerenter', function(e) {
+          if (e.pointerType === 'mouse' && !previewPinned) showHoverPreview(btn, false);
         });
-        btn.addEventListener('mouseleave', function() {
-          hoverPreview.classList.remove('show');
-          previewSource = null;
+        btn.addEventListener('pointerleave', function(e) {
+          if (e.pointerType === 'mouse' && previewSource === btn && !previewPinned) closeHoverPreview();
         });
+        if (btn.classList.contains('activity-photo-btn')) {
+          btn.addEventListener('click', function() {
+            if (previewSource === btn && previewPinned) closeHoverPreview();
+            else showHoverPreview(btn, true);
+          });
+        }
       });
-      window.addEventListener('resize', function() {
-        if (hoverPreview.classList.contains('show')) placeHoverPreview();
+      hoverImg.addEventListener('load', placeHoverPreview);
+      window.addEventListener('resize', placeHoverPreview);
+      window.addEventListener('scroll', placeHoverPreview, { passive: true });
+      document.addEventListener('click', function(e) {
+        if (previewPinned && previewSource && !previewSource.contains(e.target)) closeHoverPreview();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && previewSource) closeHoverPreview();
       });
     }
 

@@ -4,7 +4,10 @@
 {{ partial "page-title.html" $meta }}
         <p class="about-lead">{{ $d.lead_html | safeHTML }}</p>
 <div class="stats-grid deco-holder cloud-anchor">{{ range $d.stats }}
-<div class="stat-card tilt"><div class="stat-num" data-count="{{ .count }}">0</div><div class="stat-label">{{ .label }}</div></div>
+<div class="stat-card tilt{{ if .text }} stat-card-text{{ end }}">
+  {{ with .count }}<div class="stat-num" data-count="{{ . }}">0</div>{{ end }}
+  <div class="stat-label">{{ .text }}{{ .label }}</div>
+</div>
 {{ end }}</div>
         <div class="exp-desc">
           <ul>{{ range $d.items_html }}<li>{{ . | safeHTML }}</li>{{ end }}</ul>

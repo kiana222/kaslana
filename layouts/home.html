@@ -19,14 +19,6 @@
   
   
   <div class="nav-right">
-    <div class="style-wrap">
-      <button class="style-btn" id="styleBtn" aria-label="切换整体风格">🎨 风格</button>
-      <div class="style-panel" id="stylePanel">
-        <button class="style-item active" data-style="tech"><span class="style-dot tech"></span><span class="style-name">科技蓝黑</span><span class="style-desc">默认 · 深色可选</span></button>
-        <button class="style-item" data-style="paper"><span class="style-dot paper"></span><span class="style-name">纸张复古</span><span class="style-desc">温和手写感</span></button>
-        <button class="style-item" data-style="neon"><span class="style-dot neon"></span><span class="style-name">霓虹</span><span class="style-desc">大量动效 · 网络波动时可能卡顿</span></button>
-      </div>
-    </div>
     <button class="theme-toggle" id="themeToggle" aria-label="切换黑白主题">🌓</button>
   </div>
 </div>
@@ -90,7 +82,12 @@
 
 <!-- 悬浮音乐播放器（右下角按钮 + 迷你面板） -->
 <button class="music-float" id="musicFloatBtn" aria-label="打开音乐播放器">🎵</button>
-<button class="style-float" id="styleFloatBtn" aria-label="切换风格">🎨</button>
+<button class="style-float" id="styleFloatBtn" aria-label="切换风格" aria-controls="stylePanel" aria-expanded="false" title="切换风格">🎨</button>
+<div class="style-panel" id="stylePanel">
+  <button class="style-item active" data-style="tech"><span class="style-dot tech"></span><span class="style-name">科技蓝黑</span><span class="style-desc">默认 · 深色可选</span></button>
+  <button class="style-item" data-style="paper"><span class="style-dot paper"></span><span class="style-name">纸张复古</span><span class="style-desc">温和手写感</span></button>
+  <button class="style-item" data-style="neon"><span class="style-dot neon"></span><span class="style-name">霓虹</span><span class="style-desc">大量动效 · 网络波动时可能卡顿</span></button>
+</div>
 <div class="music-panel" id="musicPanel">
   <audio id="globalAudio" preload="metadata"></audio>
   <div class="music-controls">
@@ -121,7 +118,7 @@
 
 <!-- 移动端底部工具条（桌面端隐藏） -->
 <div class="mobile-bar" id="mobileBar">
-  <button class="mbar-btn" id="styleFloatBtnM" aria-label="切换风格">🎨 风格</button>
+  <button class="mbar-btn" id="styleFloatBtnM" aria-label="切换风格" aria-controls="stylePanel" aria-expanded="false">🎨 风格</button>
   <button class="mbar-btn" id="backTopBtnM" aria-label="返回顶部">↑</button>
   <button class="mbar-btn" id="musicFloatBtnM" aria-label="打开音乐播放器">🎵 音乐</button>
 </div>

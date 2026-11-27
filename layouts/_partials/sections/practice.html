@@ -7,7 +7,11 @@
 <div class="project-card reveal tilt">
 <h3{{ with .title_class }} class="{{ . }}"{{ end }}>{{ .title }}</h3>
 <p>{{ .description_html | safeHTML }}</p>
-{{ with .hint }}<div class="qa-hint">{{ . }}</div>{{ end }}
+{{ with .photo }}
+<div class="project-actions">
+  <button type="button" class="btn-link activity-photo-btn" data-preview="{{ .src | relURL }}" data-preview-label="{{ .alt }}" aria-expanded="false" aria-controls="workPreview">活动照片</button>
+</div>
+{{ end }}
 {{ with .actions }}<div class="project-actions">{{ range . }}
 <a class="btn-link" href="{{ .href }}" target="_blank" rel="noopener noreferrer"{{ with .preview }} data-preview="{{ . }}"{{ end }}{{ with .preview_label }} data-preview-label="{{ . }}"{{ end }}>{{ .label }}</a>
 {{ end }}</div>{{ end }}
